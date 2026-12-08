@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Теннис Воскресенье</title>
+  <title>Теніс Неділя</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
@@ -66,11 +66,11 @@
   </style>
 </head>
 <body>
-  <h1>🎾 Воскресный Теннис</h1>
+  <h1>🎾 Недільний Теніс</h1>
   <div id="setupScreen" class="card">
-    <h2>1. Состав команд на сегодня</h2>
+    <h2>1. Склад команд на сьогодні</h2>
     <p style="font-size:13px; color:var(--muted); margin-top:0;">
-      Если игроков 5 — в 3-ю команду впишите только одного игрока (второе поле оставьте пустым).
+      Якщо гравців 5 — у 3-ю команду впишіть лише одного гравця (друге поле залиште порожнім).
     </p>
     <div class="team-box">
       <div class="team-title">Команда 1 (играет 1-й матч)</div>
@@ -87,51 +87,51 @@
       </div>
     </div>
     <div class="team-box">
-      <div class="team-title">Команда 3 (отдыхает 1-й матч)</div>
+      <div class="team-title">Команда 3 (на лавці 1-й матч)</div>
       <div class="row">
         <input type="text" id="t3p1" placeholder="Игрок 1" value="Ден" />
         <input type="text" id="t3p2" placeholder="Игрок 2 (пусто если 5 чел.)" value="" />
       </div>
     </div>
     <div class="team-box">
-      <div class="team-title">Количество кругов (по 3 матча в круге)</div>
+      <div class="team-title">Кількість кругів (по 3 матча в кругу)</div>
       <select id="roundsCount">
-        <option value="2">2 круга (6 матчей — по 4 игры на пару)</option>
-        <option value="3" selected>3 круга (9 матчей — по 6 игр на пару)</option>
-        <option value="4">4 круга (12 матчей — по 8 игр на пару)</option>
+        <option value="2">2 круги (6 матчів — по 4 ігри на пару)</option>
+        <option value="3" selected>3 круги (9 матчів — по 6 ігор на пару)</option>
+        <option value="4">4 круги (12 матчів — по 8 ігор на пару)</option>
       </select>
     </div>
-    <button class="btn" onclick="startTournament()">Начать турнир</button>
+    <button class="btn" onclick="startTournament()">Почати турнір</button>
   </div>
 
   <div id="tournamentScreen" class="hidden">
     <div class="card">
-      <h2>🏆 Турнирная таблица</h2>
+      <h2>🏆 Турнирна таблиця</h2>
       <table>
         <thead>
           <tr>
-            <th>#</th><th>Команда</th><th>И</th><th>В</th><th>Н</th><th>П</th><th>Геймы</th><th>Разн</th><th>Очки</th>
+            <th>#</th><th>Команда</th><th>И</th><th>В</th><th>Н</th><th>П</th><th>Гейми</th><th>Разн</th><th>Очки</th>
           </tr>
         </thead>
         <tbody id="standingsBody"></tbody>
       </table>
       <div style="font-size:11px; color:var(--muted); margin-top:8px;">
-        Победа = 3 очка, Ничья (2:2) = 1 очко. Правило: не более 2 игр подряд.
+        Перемога = 3 очка, Нічия (2:2) = 1 очко. Правило: не більше 2 ігор поспіль.
       </div>
     </div>
 
     <div class="card">
-      <h2>📅 Расписание матчей</h2>
+      <h2>📅 Розклад матчів</h2>
       <p id="scheduleHint" style="font-size:12px; color:var(--muted); margin-top:0;">
-        Введите счет 1-го матча — программа автоматически построит весь календарь и распределит замены.
+        Введіть рахунок 1-го матчу — програма автоматично згенерує весь календарь і розподілить заміни.
       </p>
       <div id="matchesContainer"></div>
     </div>
 
     <div class="card">
-      <button class="btn" onclick="shareResults()">📋 Скопировать итоги для чата</button>
-      <button class="btn btn-secondary" onclick="addExtraRound()">➕ Добавить еще 1 круг (3 матча)</button>
-      <button class="btn btn-danger" onclick="resetTournament()">🗑 Сбросить и начать новый день</button>
+      <button class="btn" onclick="shareResults()">📋 Скопіювати ітоги для чату</button>
+      <button class="btn btn-secondary" onclick="addExtraRound()">➕ Додати ще 1 круг (3 матча)</button>
+      <button class="btn btn-danger" onclick="resetTournament()">🗑 Скинути й почати новий день</button>
     </div>
   </div>
 
@@ -260,7 +260,7 @@
 
     function addExtraRound() {
       if (state.matches.length < 3) {
-        alert('Сначала сыграйте 1-й матч, чтобы сформировалось расписание.');
+        alert('Спочатку зіграйте 1-й матч, щоб сформувалося розклад.');
         return;
       }
       state.rounds += 1;
@@ -270,7 +270,7 @@
     }
 
     function resetTournament() {
-      if (confirm('Удалить текущий турнир и ввести новые пары?')) {
+      if (confirm('Скинути поточний турнір і ввести нові пари?')) {
         localStorage.removeItem('tennis_sunday_v1');
         state.started = false;
         renderAll();
@@ -342,7 +342,7 @@
           drawChoiceHtml = `<div class="draw-choice">Ничья 2:2. Кто остается на 2-й матч?<div class="draw-btns"><button class="${m.stayTeam === m.t1 ? 'chosen' : ''}" onclick="setMatch1Stay(${m.t1})">${state.teams[m.t1].players.join(' / ')}</button><button class="${m.stayTeam === m.t2 ? 'chosen' : ''}" onclick="setMatch1Stay(${m.t2})">${state.teams[m.t2].players.join(' / ')}</button></div></div>`;
         }
 
-        return `<div class="match-card ${isNext ? 'active' : ''} ${isDone ? 'done' : ''}"><div class="match-header"><span><strong>Матч #${m.id}</strong> ${isNext ? '• СЕЙЧАС НА КОРТЕ' : ''}</span><span>Отдых: ${restName}</span></div><div class="teams-versus"><div class="team-pill">${formatTeamName(m.t1, m.subPlayer)}</div><div class="vs">VS</div><div class="team-pill">${formatTeamName(m.t2, m.subPlayer)}</div></div><div class="score-buttons">${buttonsHtml}</div>${drawChoiceHtml}</div>`;
+        return `<div class="match-card ${isNext ? 'active' : ''} ${isDone ? 'done' : ''}"><div class="match-header"><span><strong>Матч #${m.id}</strong> ${isNext ? '• ЗАРАЗ НА КОРТІ' : ''}</span><span>На лавці: ${restName}</span></div><div class="teams-versus"><div class="team-pill">${formatTeamName(m.t1, m.subPlayer)}</div><div class="vs">VS</div><div class="team-pill">${formatTeamName(m.t2, m.subPlayer)}</div></div><div class="score-buttons">${buttonsHtml}</div>${drawChoiceHtml}</div>`;
       }).join('');
     }
 
