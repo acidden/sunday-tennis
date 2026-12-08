@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Теннис Воскресенье</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #f3f5f8; --card: #ffffff; --text: #1c2430; --muted: #6b7687;
+      --primary: #2481cc; --primary-light: #e8f3fc; --border: #e1e6ed;
+      --draw: #d9822b; --lose: #d94141;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; padding: 12px; background: var(--bg); color: var(--text); padding-bottom: 40px; }
+    h1, h2 { margin: 0 0 10px 0; font-weight: 700; }
+    h1 { font-size: 20px; text-align: center; }
+    h2 { font-size: 16px; }
+    .card {
+      background: var(--card); border-radius: 14px; padding: 14px;
+      margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); border: 1px solid var(--border);
+    }
+    .team-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 10px; }
+    .team-title { font-size: 13px; font-weight: 600; color: var(--primary); margin-bottom: 6px; }
+    .row { display: flex; gap: 8px; }
+    input[type="text"], select {
+      width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; background: #fff;
+    }
+    .btn {
+      width: 100%; padding: 12px; border: none; border-radius: 10px;
+      background: var(--primary); color: #fff; font-size: 15px; font-weight: 600; cursor: pointer;
+    }
+    .btn:active { opacity: 0.85; }
+    .btn-secondary { background: #e9eef5; color: var(--text); margin-top: 8px; }
+    .btn-danger { background: #fee2e2; color: var(--lose); margin-top: 8px; }
+    .match-card { border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px; background: #fff; }
+    .match-card.active { border: 2px solid var(--primary); background: #f7fbff; }
+    .match-card.done { opacity: 0.8; background: #fafbfc; }
+    .match-header { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+    .teams-versus { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .team-pill {
+      flex: 1; background: var(--primary-light); color: var(--text);
+      padding: 8px 10px; border-radius: 8px; font-size: 14px; font-weight: 600; text-align: center;
+    }
+    .sub-badge { display: block; font-size: 11px; font-weight: 500; color: var(--primary); margin-top: 2px; }
+    .vs { font-size: 12px; font-weight: 700; color: var(--muted); }
+    .score-buttons { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+    .score-btn {
+      padding: 10px 4px; border: 1px solid var(--border); border-radius: 8px;
+      background: #fff; font-size: 14px; font-weight: 700; color: var(--text); cursor: pointer;
+    }
+    .score-btn.selected { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .draw-choice { margin-top: 8px; padding: 8px; background: #fff8eb; border: 1px solid #f5d393; border-radius: 8px; font-size: 13px; }
+    .draw-btns { display: flex; gap: 6px; margin-top: 6px; }
+    .draw-btns button {
+      flex: 1; padding: 8px; border-radius: 6px; border: 1px solid #e0b25c;
+      background: #fff; font-weight: 600; font-size: 12px; cursor: pointer;
+    }
+    .draw-btns button.chosen { background: var(--draw); color: #fff; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 8px 4px; text-align: center; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; font-size: 12px; }
+    td:nth-child(2), th:nth-child(2) { text-align: left; }
+    .pts { font-weight: 800; color: var(--primary); font-size: 14px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <h1>🎾 Воскресный Теннис</h1>
+  <div id="setupScreen" class="card">
+    <h2>1. Состав команд на сегодня</h2>
+    <p style="font-size:13px; color:var(--muted); margin-top:0;">
+      Если игроков 5 — в 3-ю команду впишите только одного игрока (второе поле оставьте пустым).
+    </p>
+    <div class="team-box">
+      <div class="team-title">Команда 1 (играет 1-й матч)</div>
+      <div class="row">
+        <input type="text" id="t1p1" placeholder="Игрок 1" value="Дрюня" />
+        <input type="text" id="t1p2" placeholder="Игрок 2" value="Жека" />
+      </div>
+    </div>
+    <div class="team-box">
+      <div class="team-title">Команда 2 (играет 1-й матч)</div>
+      <div class="row">
+        <input type="text" id="t2p1" placeholder="Игрок 1" value="Сережа" />
+        <input type="text" id="t2p2" placeholder="Игрок 2" value="Шуфа" />
+      </div>
+    </div>
+    <div class="team-box">
+      <div class="team-title">Команда 3 (отдыхает 1-й матч)</div>
+      <div class="row">
+        <input type="text" id="t3p1" placeholder="Игрок 1" value="Ден" />
+        <input type="text" id="t3p2" placeholder="Игрок 2 (пусто если 5 чел.)" value="" />
+      </div>
+    </div>
+    <div class="team-box">
+      <div class="team-title">Количество кругов (по 3 матча в круге)</div>
+      <select id="roundsCount">
+        <option value="2">2 круга (6 матчей — по 4 игры на пару)</option>
+        <option value="3" selected>3 круга (9 матчей — по 6 игр на пару)</option>
+        <option value="4">4 круга (12 матчей — по 8 игр на пару)</option>
+      </select>
+    </div>
+    <button class="btn" onclick="startTournament()">Начать турнир</button>
+  </div>
+
+  <div id="tournamentScreen" class="hidden">
+    <div class="card">
+      <h2>🏆 Турнирная таблица</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>#</th><th>Команда</th><th>И</th><th>В</th><th>Н</th><th>П</th><th>Геймы</th><th>Разн</th><th>Очки</th>
+          </tr>
+        </thead>
+        <tbody id="standingsBody"></tbody>
+      </table>
+      <div style="font-size:11px; color:var(--muted); margin-top:8px;">
+        Победа = 3 очка, Ничья (2:2) = 1 очко. Правило: не более 2 игр подряд.
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>📅 Расписание матчей</h2>
+      <p id="scheduleHint" style="font-size:12px; color:var(--muted); margin-top:0;">
+        Введите счет 1-го матча — программа автоматически построит весь календарь и распределит замены.
+      </p>
+      <div id="matchesContainer"></div>
+    </div>
+
+    <div class="card">
+      <button class="btn" onclick="shareResults()">📋 Скопировать итоги для чата</button>
+      <button class="btn btn-secondary" onclick="addExtraRound()">➕ Добавить еще 1 круг (3 матча)</button>
+      <button class="btn btn-danger" onclick="resetTournament()">🗑 Сбросить и начать новый день</button>
+    </div>
+  </div>
+
+  <script>
+    if (window.Telegram && window.Telegram.WebApp) {
+      window.Telegram.WebApp.ready();
+      window.Telegram.WebApp.expand();
+    }
+    const SCORES = [
+      { label: '3:0', s1: 3, s2: 0 },
+      { label: '3:1', s1: 3, s2: 1 },
+      { label: '2:2', s1: 2, s2: 2 },
+      { label: '1:3', s1: 1, s2: 3 },
+      { label: '0:3', s1: 0, s2: 3 }
+    ];
+    let state = { started: false, teams: [], rounds: 3, matches: [] };
+    function saveState() {
+      localStorage.setItem('tennis_sunday_v1', JSON.stringify(state));
+    }
+
+    function loadState() {
+      const raw = localStorage.getItem('tennis_sunday_v1');
+      if (raw) {
+        try {
+          state = JSON.parse(raw);
+          if (state.started) renderAll();
+        } catch (e) {}
+      }
+    }
+
+    function startTournament() {
+      const rawTeams = [
+        [document.getElementById('t1p1').value.trim(), document.getElementById('t1p2').value.trim()],
+        [document.getElementById('t2p1').value.trim(), document.getElementById('t2p2').value.trim()],
+        [document.getElementById('t3p1').value.trim(), document.getElementById('t3p2').value.trim()]
+      ];
+      const teams = rawTeams.map((arr, idx) => {
+        const players = arr.filter(Boolean);
+        return {
+          id: idx,
+          players: players.length ? players : [`Команда ${idx + 1}`],
+          isSolo: players.length === 1
+        };
+      });
+      const rounds = parseInt(document.getElementById('roundsCount').value, 10) || 3;
+      state = {
+        started: true,
+        teams: teams,
+        rounds: rounds,
+        matches: [{ id: 1, t1: 0, t2: 1, rest: 2, subPlayer: null, s1: null, s2: null, stayTeam: null }]
+      };
+      saveState();
+      renderAll();
+    }
+
+    function buildFullSchedule() {
+      const m1 = state.matches[0];
+      if (!m1 || m1.s1 === null || m1.s2 === null) return;
+
+      let winner1 = null;
+      if (m1.s1 > m1.s2) winner1 = m1.t1;
+      else if (m1.s2 > m1.s1) winner1 = m1.t2;
+      else winner1 = m1.stayTeam;
+      if (winner1 === null) return;
+
+      const loser1 = winner1 === m1.t1 ? m1.t2 : m1.t1;
+      const third = m1.rest;
+      const cycle = [
+        { t1: winner1, t2: loser1, rest: third },
+        { t1: winner1, t2: third,  rest: loser1 },
+        { t1: loser1,  t2: third,  rest: winner1 }
+      ];
+
+      const totalMatches = state.rounds * 3;
+      const oldMatches = [...state.matches];
+      const newMatches = [];
+      const subUsage = {};
+      state.teams.forEach(team => team.players.forEach(p => { subUsage[p] = 0; }));
+
+      for (let i = 0; i < totalMatches; i++) {
+        const pattern = cycle[i % 3];
+        const prev = oldMatches[i];
+        let subPlayer = null;
+        const team1Obj = state.teams[pattern.t1];
+        const team2Obj = state.teams[pattern.t2];
+        const restTeamObj = state.teams[pattern.rest];
+
+        if ((team1Obj.isSolo || team2Obj.isSolo) && restTeamObj.players.length > 0) {
+          let chosen = restTeamObj.players[0];
+          restTeamObj.players.forEach(p => {
+            if ((subUsage[p] || 0) < (subUsage[chosen] || 0)) chosen = p;
+          });
+          subPlayer = chosen;
+          subUsage[chosen] = (subUsage[chosen] || 0) + 1;
+        }
+
+        const keepScore = prev && prev.t1 === pattern.t1 && prev.t2 === pattern.t2;
+        newMatches.push({
+          id: i + 1, t1: pattern.t1, t2: pattern.t2, rest: pattern.rest, subPlayer: subPlayer,
+          s1: keepScore ? prev.s1 : null, s2: keepScore ? prev.s2 : null, stayTeam: keepScore ? prev.stayTeam : null
+        });
+      }
+
+      newMatches[0].t1 = m1.t1; newMatches[0].t2 = m1.t2; newMatches[0].rest = m1.rest;
+      newMatches[0].s1 = m1.s1; newMatches[0].s2 = m1.s2; newMatches[0].stayTeam = m1.stayTeam;
+      state.matches = newMatches;
+    }
+
+    function setScore(matchIndex, s1, s2) {
+      const m = state.matches[matchIndex];
+      m.s1 = s1; m.s2 = s2;
+      if (s1 > s2) m.stayTeam = m.t1;
+      else if (s2 > s1) m.stayTeam = m.t2;
+      else if (matchIndex === 0 && m.stayTeam === null) m.stayTeam = m.t1;
+      if (matchIndex === 0) buildFullSchedule();
+      saveState();
+      renderAll();
+    }
+
+    function setMatch1Stay(teamId) {
+      state.matches[0].stayTeam = teamId;
+      buildFullSchedule();
+      saveState();
+      renderAll();
+    }
+
+    function addExtraRound() {
+      if (state.matches.length < 3) {
+        alert('Сначала сыграйте 1-й матч, чтобы сформировалось расписание.');
+        return;
+      }
+      state.rounds += 1;
+      buildFullSchedule();
+      saveState();
+      renderAll();
+    }
+
+    function resetTournament() {
+      if (confirm('Удалить текущий турнир и ввести новые пары?')) {
+        localStorage.removeItem('tennis_sunday_v1');
+        state.started = false;
+        renderAll();
+      }
+    }
+
+    function formatTeamName(teamId, subPlayer) {
+      const team = state.teams[teamId];
+      const base = team.players.join(' / ');
+      return (team.isSolo && subPlayer) ? `${base} <span class="sub-badge">+ ${subPlayer} (замена)</span>` : base;
+    }
+
+    function formatTeamPlain(teamId, subPlayer) {
+      const team = state.teams[teamId];
+      const base = team.players.join(' / ');
+      return (team.isSolo && subPlayer) ? `${base} (+${subPlayer})` : base;
+    }
+
+    function calculateStandings() {
+      const stats = state.teams.map(t => ({
+        id: t.id, name: t.players.join(' / ') + (t.isSolo ? ' (один)' : ''),
+        played: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0
+      }));
+
+      state.matches.forEach(m => {
+        if (m.s1 === null || m.s2 === null) return;
+        const st1 = stats[m.t1], st2 = stats[m.t2];
+        st1.played++; st2.played++;
+        st1.gf += m.s1; st1.ga += m.s2;
+        st2.gf += m.s2; st2.ga += m.s1;
+
+        if (m.s1 > m.s2) { st1.w++; st1.pts += 3; st2.l++; }
+        else if (m.s2 > m.s1) { st2.w++; st2.pts += 3; st1.l++; }
+        else { st1.d++; st1.pts += 1; st2.d++; st2.pts += 1; }
+      });
+
+      stats.sort((a, b) => {
+        if (b.pts !== a.pts) return b.pts - a.pts;
+        const diffA = a.gf - a.ga, diffB = b.gf - b.ga;
+        return diffB !== diffA ? diffB - diffA : b.gf - a.gf;
+      });
+      return stats;
+    }
+
+    function renderAll() {
+      const setupEl = document.getElementById('setupScreen');
+      const tourEl = document.getElementById('tournamentScreen');
+      if (!state.started) {
+        setupEl.classList.remove('hidden'); tourEl.classList.add('hidden'); return;
+      }
+      setupEl.classList.add('hidden'); tourEl.classList.remove('hidden');
+
+      const standings = calculateStandings();
+      document.getElementById('standingsBody').innerHTML = standings.map((s, idx) => {
+        const diff = s.gf - s.ga;
+        return `<tr><td>${idx + 1}</td><td><strong>${s.name}</strong></td><td>${s.played}</td><td>${s.w}</td><td>${s.d}</td><td>${s.l}</td><td>${s.gf}-${s.ga}</td><td>${diff > 0 ? '+' + diff : diff}</td><td class="pts">${s.pts}</td></tr>`;
+      }).join('');
+
+      document.getElementById('scheduleHint').style.display = state.matches.length > 1 ? 'none' : 'block';
+      const nextUnplayedIdx = state.matches.findIndex(m => m.s1 === null);
+
+      document.getElementById('matchesContainer').innerHTML = state.matches.map((m, idx) => {
+        const isDone = m.s1 !== null, isNext = idx === nextUnplayedIdx;
+        const restName = state.teams[m.rest].players.join(' / ');
+        const buttonsHtml = SCORES.map(sc => `<button class="score-btn ${m.s1 === sc.s1 && m.s2 === sc.s2 ? 'selected' : ''}" onclick="setScore(${idx}, ${sc.s1}, ${sc.s2})">${sc.label}</button>`).join('');
+
+        let drawChoiceHtml = '';
+        if (idx === 0 && m.s1 === 2 && m.s2 === 2) {
+          drawChoiceHtml = `<div class="draw-choice">Ничья 2:2. Кто остается на 2-й матч?<div class="draw-btns"><button class="${m.stayTeam === m.t1 ? 'chosen' : ''}" onclick="setMatch1Stay(${m.t1})">${state.teams[m.t1].players.join(' / ')}</button><button class="${m.stayTeam === m.t2 ? 'chosen' : ''}" onclick="setMatch1Stay(${m.t2})">${state.teams[m.t2].players.join(' / ')}</button></div></div>`;
+        }
+
+        return `<div class="match-card ${isNext ? 'active' : ''} ${isDone ? 'done' : ''}"><div class="match-header"><span><strong>Матч #${m.id}</strong> ${isNext ? '• СЕЙЧАС НА КОРТЕ' : ''}</span><span>Отдых: ${restName}</span></div><div class="teams-versus"><div class="team-pill">${formatTeamName(m.t1, m.subPlayer)}</div><div class="vs">VS</div><div class="team-pill">${formatTeamName(m.t2, m.subPlayer)}</div></div><div class="score-buttons">${buttonsHtml}</div>${drawChoiceHtml}</div>`;
+      }).join('');
+    }
+
+    function shareResults() {
+      const standings = calculateStandings();
+      let text = `🎾 Теннис (${new Date().toLocaleDateString('ru-RU')})\n\n🏆 Таблица:\n`;
+      standings.forEach((s, i) => {
+        const diff = s.gf - s.ga;
+        text += `${i + 1}. ${s.name} — ${s.pts} очк. (В:${s.w} Н:${s.d} П:${s.l} | ${s.gf}:${s.ga}, ${diff > 0 ? '+' + diff : diff})\n`;
+      });
+      text += `\n📋 Матчи:\n`;
+      state.matches.forEach(m => {
+        if (m.s1 !== null) text += `${m.id}. ${formatTeamPlain(m.t1, m.subPlayer)} [${m.s1}:${m.s2}] ${formatTeamPlain(m.t2, m.subPlayer)}\n`;
+      });
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(text).then(() => alert('Скопировано! Вставьте в чат Telegram.'));
+      } else {
+        prompt('Скопируйте вручную:', text);
+      }
+    }
+
+    loadState();
+  </script>
+</body>
+</html>
