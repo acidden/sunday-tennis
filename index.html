@@ -75,30 +75,30 @@
     <div class="team-box">
       <div class="team-title">Команда 1 (Грає 1-й матч)</div>
       <div class="row">
-        <input type="text" id="t1p1" placeholder="Игрок 1" value="Гравець1" />
-        <input type="text" id="t1p2" placeholder="Игрок 2" value="Гравець2" />
+        <input type="text" id="t1p1" placeholder="Гравець 1" value="Гравець1" />
+        <input type="text" id="t1p2" placeholder="Гравець 2" value="Гравець2" />
       </div>
     </div>
     <div class="team-box">
       <div class="team-title">Команда 2 (Грає 1-й матч)</div>
       <div class="row">
-        <input type="text" id="t2p1" placeholder="Игрок 1" value="Гравець3" />
-        <input type="text" id="t2p2" placeholder="Игрок 2" value="Гравець4" />
+        <input type="text" id="t2p1" placeholder="Гравець 1" value="Гравець3" />
+        <input type="text" id="t2p2" placeholder="Гравець 2" value="Гравець4" />
       </div>
     </div>
     <div class="team-box">
       <div class="team-title">Команда 3 (на лавці 1-й матч)</div>
       <div class="row">
-        <input type="text" id="t3p1" placeholder="Игрок 1" value="Гравець5" />
-        <input type="text" id="t3p2" placeholder="Игрок 2 (пусто если 5 чел.)" value="" />
+        <input type="text" id="t3p1" placeholder="Гравець 1" value="Гравець5" />
+        <input type="text" id="t3p2" placeholder="Гравець 2 (пусто якщо 5 гравців.)" value="" />
       </div>
     </div>
     <div class="team-box">
-      <div class="team-title">Кількість кругів (по 3 матча в кругу)</div>
+      <div class="team-title">Кількість кругів (по 3 матча в колі)</div>
       <select id="roundsCount">
-        <option value="2">2 круги (6 матчів — по 4 ігри на пару)</option>
-        <option value="3" selected>3 круги (9 матчів — по 6 ігор на пару)</option>
-        <option value="4">4 круги (12 матчів — по 8 ігор на пару)</option>
+        <option value="2">2 кола (6 матчів — по 4 ігри на пару)</option>
+        <option value="3" selected>3 кола (9 матчів — по 6 ігор на пару)</option>
+        <option value="4">4 кола (12 матчів — по 8 ігор на пару)</option>
       </select>
     </div>
     <button class="btn" onclick="startTournament()">Почати турнір</button>
@@ -106,7 +106,7 @@
 
   <div id="tournamentScreen" class="hidden">
     <div class="card">
-      <h2>🏆 Турнирна таблиця</h2>
+      <h2>🏆 Турнірна таблиця</h2>
       <table>
         <thead>
           <tr>
@@ -130,7 +130,7 @@
 
     <div class="card">
       <button class="btn" onclick="shareResults()">📋 Скопіювати ітоги для чату</button>
-      <button class="btn btn-secondary" onclick="addExtraRound()">➕ Додати ще 1 круг (3 матча)</button>
+      <button class="btn btn-secondary" onclick="addExtraRound()">➕ Додати ще 1 коло (3 матча)</button>
       <button class="btn btn-danger" onclick="resetTournament()">🗑 Скинути й почати новий день</button>
     </div>
   </div>
@@ -291,7 +291,7 @@
 
     function calculateStandings() {
       const stats = state.teams.map(t => ({
-        id: t.id, name: t.players.join(' / ') + (t.isSolo ? ' (один)' : ''),
+        id: t.id, name: t.players.join(' / ') + (t.isSolo ? ' (шлюшка)' : ''),
         played: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0
       }));
 
@@ -339,7 +339,7 @@
 
         let drawChoiceHtml = '';
         if (idx === 0 && m.s1 === 2 && m.s2 === 2) {
-          drawChoiceHtml = `<div class="draw-choice">Ничья 2:2. Кто остается на 2-й матч?<div class="draw-btns"><button class="${m.stayTeam === m.t1 ? 'chosen' : ''}" onclick="setMatch1Stay(${m.t1})">${state.teams[m.t1].players.join(' / ')}</button><button class="${m.stayTeam === m.t2 ? 'chosen' : ''}" onclick="setMatch1Stay(${m.t2})">${state.teams[m.t2].players.join(' / ')}</button></div></div>`;
+          drawChoiceHtml = `<div class="draw-choice">Нічия 2:2. Хто залишиться на 2-й матч?<div class="draw-btns"><button class="${m.stayTeam === m.t1 ? 'chosen' : ''}" onclick="setMatch1Stay(${m.t1})">${state.teams[m.t1].players.join(' / ')}</button><button class="${m.stayTeam === m.t2 ? 'chosen' : ''}" onclick="setMatch1Stay(${m.t2})">${state.teams[m.t2].players.join(' / ')}</button></div></div>`;
         }
 
         return `<div class="match-card ${isNext ? 'active' : ''} ${isDone ? 'done' : ''}"><div class="match-header"><span><strong>Матч #${m.id}</strong> ${isNext ? '• ЗАРАЗ НА КОРТІ' : ''}</span><span>На лавці: ${restName}</span></div><div class="teams-versus"><div class="team-pill">${formatTeamName(m.t1, m.subPlayer)}</div><div class="vs">VS</div><div class="team-pill">${formatTeamName(m.t2, m.subPlayer)}</div></div><div class="score-buttons">${buttonsHtml}</div>${drawChoiceHtml}</div>`;
@@ -348,19 +348,19 @@
 
     function shareResults() {
       const standings = calculateStandings();
-      let text = `🎾 Теннис (${new Date().toLocaleDateString('ru-RU')})\n\n🏆 Таблица:\n`;
+      let text = `🎾 Теніс (${new Date().toLocaleDateString('ua-UA')})\n\n🏆 Таблиця:\n`;
       standings.forEach((s, i) => {
         const diff = s.gf - s.ga;
         text += `${i + 1}. ${s.name} — ${s.pts} очк. (В:${s.w} Н:${s.d} П:${s.l} | ${s.gf}:${s.ga}, ${diff > 0 ? '+' + diff : diff})\n`;
       });
-      text += `\n📋 Матчи:\n`;
+      text += `\n📋 Матчі:\n`;
       state.matches.forEach(m => {
         if (m.s1 !== null) text += `${m.id}. ${formatTeamPlain(m.t1, m.subPlayer)} [${m.s1}:${m.s2}] ${formatTeamPlain(m.t2, m.subPlayer)}\n`;
       });
       if (navigator.clipboard) {
-        navigator.clipboard.writeText(text).then(() => alert('Скопировано! Вставьте в чат Telegram.'));
+        navigator.clipboard.writeText(text).then(() => alert('Скопійовано! Вставте в чат Telegram.'));
       } else {
-        prompt('Скопируйте вручную:', text);
+        prompt('Скопіюйте вручну:', text);
       }
     }
 
